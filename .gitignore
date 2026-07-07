@@ -1,0 +1,13 @@
+/target/
+*.class
+.mvn/
+mvnw
+mvnw.cmd
+.pom.xml
+.classpath
+.project
+.settings/
+.idea/
+*.iml
+*.log
+.DS_Store

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopMe - Inventory Control Admin Center</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #020617 100%);
+            min-height: 100vh;
+            color: #f8fafc;
+        }
+        .navbar {
+            background: rgba(15, 23, 42, 0.8) !important;
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .admin-card {
+            background: rgba(30, 41, 59, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+        /* HIGH CONTRAST INPUT FIELDS AND PLACEHOLDERS */
+        .form-control {
+            background: rgba(255, 255, 255, 0.12) !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            color: #ffffff !important;
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .form-control::placeholder {
+            color: #cbd5e1 !important;
+            opacity: 1 !important;
+            font-weight: 400;
+        }
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.2) !important;
+            border-color: #3b82f6 !important;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.4) !important;
+        }
+        .form-label {
+            color: #e2e8f0 !important;
+            font-weight: 500;
+        }
+        .btn-add {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border: none;
+            color: white;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.3s;
+        }
+        .btn-add:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+            opacity: 0.95;
+        }
+    </style>
+</head>
+<body class="py-5">
+
+<nav class="navbar navbar-expand navbar-dark fixed-top">
+    <div class="container">
+        <a class="navbar-brand" href="#">⚡ SHOPME ADMIN</a>
+        <div class="ms-auto">
+            <a href="shop.html" class="btn btn-outline-light rounded-pill px-3">View Live Shop</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="admin-card p-4 shadow">
+        <h3 class="fw-bold mb-1 text-white text-center">Catalog Management</h3>
+        <p class="text-muted text-center small mb-4">Add new items directly into your active retail infrastructure layer.</p>
+        
+        <form id="productForm">
+            <div class="mb-3">
+                <label class="form-label small">Product Name</label>
+                <input type="text" id="pName" class="form-control" required placeholder="e.g., iPad Pro M4">
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label small">Description</label>
+                <textarea id="pDesc" class="form-control" rows="3" required placeholder="Detailed product specifications..."></textarea>
+            </div>
+            
+            <div class="row g-3 mb-3">
+                <div class="col-6">
+                    <label class="form-label small">Price (₹)</label>
+                    <input type="number" id="pPrice" class="form-control" required placeholder="89000">
+                </div>
+                <div class="col-6">
+                    <label class="form-label small">Stock Quantity</label>
+                    <input type="number" id="pStock" class="form-control" required placeholder="40">
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6">
+                    <label class="form-label small">Image Filename</label>
+                    <input type="text" id="pImg" class="form-control" placeholder="ipad.jpg">
+                </div>
+                <div class="col-6">
+                    <label class="form-label small">Category ID Link</label>
+                    <input type="number" id="pCatId" class="form-control" required value="1">
+                </div>
+            </div>
+            
+            <button type="submit" class="btn btn-add w-100 py-3">Commit Item to Live Database</button>
+        </form>
+        <div id="adminMessage" class="mt-3 text-center small fw-medium"></div>
+    </div>
+</div>
+
+<script>
+    const token = localStorage.getItem("token");
+    if (!token) window.location.href = "index.html";
+
+    document.getElementById("productForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const name = document.getElementById("pName").value;
+        const description = document.getElementById("pDesc").value;
+        const price = parseFloat(document.getElementById("pPrice").value);
+        const stock_quantity = parseInt(document.getElementById("pStock").value);
+        const image_url = document.getElementById("pImg").value || "placeholder.jpg";
+        const category_id = parseInt(document.getElementById("pCatId").value);
+        
+        const msgDiv = document.getElementById("adminMessage");
+        msgDiv.className = "mt-3 text-center small text-warning";
+        msgDiv.innerText = "Broadcasting catalog metrics data...";
+
+        try {
+            const response = await fetch("http://localhost:8080/api/products", {
+                method: "POST",
+                headers: {
+                    "Authorization": `Bearer ${token}`,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ 
+                    name, 
+                    description, 
+                    price, 
+                    stockQuantity: stock_quantity, 
+                    imageUrl: image_url,
+                    categoryId: category_id
+                })
+            });
+
+            if (response.ok) {
+                msgDiv.className = "mt-3 text-center small text-success";
+                msgDiv.innerText = "Product synced & added to live inventory matrix successfully! 🎉";
+                document.getElementById("productForm").reset();
+                document.getElementById("pCatId").value = "1";
+            } else {
+                const errText = await response.text();
+                msgDiv.className = "mt-3 text-center small text-danger";
+                msgDiv.innerText = "Server Error: " + errText;
+            }
+        } catch (error) {
+            msgDiv.className = "mt-3 text-center small text-danger";
+            msgDiv.innerText = "Network Error: Inventory persistence module offline.";
+        }
+    });
+</script>
+</body>
+</html>

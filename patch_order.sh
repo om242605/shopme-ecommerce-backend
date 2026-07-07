@@ -1,0 +1,2 @@
+# Ek mapping insert script banate hain jo dynamic controller file me cancel route insert karegi
+cat src/main/java/com/shopme/ecommerce/controller/OrderController.java | sed '/checkout/!b;n;c\    // Cancel mapping trigger\n    @PutMapping("/{orderId}/cancel")\n    public ResponseEntity<String> cancelOrder(@PathVariable Long orderId) {\n        orderService.cancelOrder(orderId);\n        return ResponseEntity.ok("Order status set to CANCELED");\n    }'
